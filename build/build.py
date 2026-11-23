@@ -58,7 +58,10 @@ def head(p, title, desc, page_class=''):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{p}assets/hero-soul-sunset.webp">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="{p}favicon.svg">
+<link rel="icon" href="{p}favicon.ico" sizes="32x32">
+<link rel="icon" href="{p}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{p}apple-touch-icon.png">
+<link rel="manifest" href="{p}site.webmanifest">
 <link rel="preload" href="{p}assets/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{p}assets/css/tokens.css?v={CSSV}">
 <link rel="stylesheet" href="{p}assets/css/components.css?v={CSSV}">
