@@ -7,7 +7,24 @@ C = json.load(open(CONTENT, encoding='utf-8'))
 P = {p['id']: p for p in C['products']}
 ORDER = [p['id'] for p in C['products']]
 e = lambda s: html.escape(str(s or '').replace(' — ', ', ').replace(' – ', ', '), quote=True)
-CSSV = '5'
+CSSV = '6'
+
+
+from PIL import Image as _PILImage
+_SIZES = {}
+def nat(src):
+    if src not in _SIZES:
+        try:
+            _SIZES[src] = _PILImage.open(os.path.join(ROOT, 'assets', src)).size
+        except Exception:
+            _SIZES[src] = None
+    return _SIZES[src]
+def pimg(p, src, alt='', lazy=True, extra=''):
+    """Produktový obrázek: nikdy se nezvětší nad 1,25násobek své skutečné velikosti."""
+    sz = nat(src)
+    st = f' style="max-width:{round(sz[0]*1.25)}px;max-height:{round(sz[1]*1.25)}px"' if sz and max(sz) < 900 else ''
+    wh = f' width="{sz[0]}" height="{sz[1]}"' if sz else ''
+    return f'<img src="{p}assets/{e(src)}" alt="{e(alt)}"{wh}{st}{" loading=\"lazy\"" if lazy else ""}{extra}>'
 
 # ---------- ikony (inline SVG, stroke) ----------
 ICONS = {
@@ -109,7 +126,7 @@ def footer(p):
    <div><h3>Služby</h3><ul>
     <li><a href="{p}index.html#servis">Servis a záruka</a></li>
     <li><a href="{p}kontakt/index.html">Kontakt</a></li>
-    <li><a href="https://www.gastronakup.cz/" rel="noopener">E-shop gastronakup.cz</a></li>
+    <li><a href="https://www.gastronakup.cz/1758-automaticke-lisy-zumex" rel="noopener">E-shop gastronakup.cz</a></li>
     <li><a href="https://www.zumex.com/en/" rel="noopener" target="_blank">Oficiální katalog Zumex</a></li>
    </ul></div>
    <div><h3>KARMEB spol. s r.o.</h3><ul>
@@ -142,7 +159,7 @@ def product_card(prod, p, tag=None):
     t = f'<span class="card-tag">{e(tag)}</span>' if tag else ''
     attrs = f' data-category="{e(c["category"])}" data-demand="{e(c["demand"])}" data-business="{e(c["business"])}" data-search="{e(c["search"])}"'
     return f'''<a class="card-product reveal" href="{p}produkty/{prod["id"]}/index.html"{attrs}>
- <div class="card-media">{t}<img src="{p}assets/{e(c["img"])}" alt="{e(prod["name"])}" loading="lazy"></div>
+ <div class="card-media">{t}{pimg(p, c["img"], prod["name"])}</div>
  <div class="card-body">
   <span class="caption">{e(cat_label(prod))}</span>
   <h3 class="card-title">{e(prod["name"])}</h3>
@@ -176,7 +193,7 @@ def cta_band(p, title, text, dark=False):
 SERVICE_ITEMS = [
  ('Mezinárodní záruka 2 roky', 'Rozsah záruky a její uplatnění se řídí podmínkami výrobce pro konkrétní zařízení. Připravte si doklad o nákupu a výrobní číslo, s dalším postupem vám pomůže náš servis.', 'Záruční podmínky výrobce', 'https://www.zumex.com/en/warranty-conditions/'),
  ('Originální náhradní díly', 'Pomůžeme určit správný originální díl pro váš model. Pošlete nám označení stroje, výrobní číslo a ideálně fotografii potřebného dílu.', 'Poptat náhradní díl', 'mailto:servis@karmeb.com?subject=N%C3%A1hradn%C3%AD%20d%C3%ADly%20Zumex'),
- ('Registrace produktu', 'Zaregistrujte svůj přístroj a mějte údaje o něm po ruce pro servisní komunikaci. Záruční podmínky se mohou lišit podle modelu.', 'Přejít na registraci produktu', 'https://zumex.cz/registrace-produktu/'),
+ ('Registrace produktu', 'Zaregistrujte svůj přístroj na oficiálních stránkách Zumex a mějte údaje o něm po ruce pro servisní komunikaci. Budete potřebovat výrobní číslo a doklad o nákupu.', 'Registrace produktu na zumex.com', 'https://www.zumex.com/en/product-registration/'),
  ('Technická podpora ZumexService', 'Potřebujete poradit s obsluhou, čištěním nebo závadou? Napište model a stručný popis potíží. Domluvíme s vámi další postup.', 'servis@karmeb.com', 'mailto:servis@karmeb.com'),
 ]
 def accordion(items, open_first=True):
@@ -201,12 +218,12 @@ def service_section(p, dark=True):
 '''
 
 def contact_cards(p):
-    tel = ''.join(f'<a href="{h}">{e(n)}</a>' + (f'<span class="caption">{e(m)}</span>' if m else '') for n, h, m in PHONES)
+    tel = ''.join(f'<span class="phone-line"><a href="{h}">{e(n)}</a>' + (f' <span class="muted">({e(m)})</span>' if m else '') + '</span>' for n, h, m in PHONES)
     return f'''<div class="grid grid-4">
  <div class="card card-contact reveal"><span class="icon-tile">{icon("pin")}</span><h3>Adresa</h3><p>Kouřimská 2368/4<br>130 00 Praha 3<br>Česká republika</p><a class="link" href="{MAP}" target="_blank" rel="noopener">Zobrazit na mapě</a></div>
  <div class="card card-contact reveal"><span class="icon-tile">{icon("phone")}</span><h3>Telefony</h3>{tel}</div>
- <div class="card card-contact reveal"><span class="icon-tile">{icon("mail")}</span><h3>E-mail</h3><a href="mailto:gastro@karmeb.com">gastro@karmeb.com</a><span class="caption">obchod</span><a href="mailto:servis@karmeb.com">servis@karmeb.com</a><span class="caption">servis</span></div>
- <div class="card card-contact card-contact--accent reveal"><span class="icon-tile">{icon("cart")}</span><h3>E-shop</h3><p>Vybavení a stroje také online.</p><div style="margin-top:12px"><a class="btn btn-accent btn-sm" href="https://www.gastronakup.cz/" rel="noopener">gastronakup.cz {icon("arrow-up-right")}</a></div></div>
+ <div class="card card-contact reveal"><span class="icon-tile">{icon("mail")}</span><h3>E-mail</h3><span class="phone-line"><a href="mailto:gastro@karmeb.com">gastro@karmeb.com</a> <span class="muted">(obchod)</span></span><span class="phone-line"><a href="mailto:servis@karmeb.com">servis@karmeb.com</a> <span class="muted">(servis)</span></span></div>
+ <div class="card card-contact card-contact--accent reveal"><span class="icon-tile">{icon("cart")}</span><h3>E-shop</h3><p>Automatické lisy Zumex můžete objednat i online.</p><div style="margin-top:12px"><a class="btn btn-accent btn-sm" href="https://www.gastronakup.cz/1758-automaticke-lisy-zumex" rel="noopener">Lisy Zumex na gastronakup.cz {icon("arrow-up-right")}</a></div></div>
 </div>'''
 
 TRUST = [('drop', '100 % čerstvá šťáva'), ('briefcase', 'Navrženo pro profesionály'), ('flag', 'Vyrobeno ve Španělsku'), ('headset', 'Podpora v České republice')]
@@ -223,7 +240,7 @@ SHOWCASE = [
 def mini_card(prod, p):
     c = prod['card']
     spec = c['specs'][0][1] if c['specs'] else ''
-    return f'<a class="mini-card spotlight" href="{p}produkty/{prod["id"]}/index.html"><div class="mini-media"><img src="{p}assets/{e(c["img"])}" alt="" loading="lazy"></div><div><h3>{e(prod["name"])}</h3><p>{e(prod["claim"])}</p><b>{e(spec)} {icon("arrow")}</b></div></a>'
+    return f'<a class="mini-card spotlight" href="{p}produkty/{prod["id"]}/index.html"><div class="mini-media">{pimg(p, c["img"])}</div><div><h3>{e(prod["name"])}</h3><p>{e(prod["claim"])}</p><b>{e(spec)} {icon("arrow")}</b></div></a>'
 
 def build_home():
     p = ''
@@ -375,8 +392,11 @@ def build_detail(pid):
         chips = ''.join(f'<span class="fruit">' + (f'<img src="{p}assets/{e(icons[i])}" alt="" width="120" height="100">' if icons[i] and i < len(f['icons']) else '') + f'{e(it)}</span>' for i, it in enumerate(f['items']))
         kits = ''.join(f'<div class="kit"><span>{e(k)}</span><strong>{e(v)}</strong></div>' for k, v in f['kits'])
         note = f'<p class="small muted" style="margin-top:16px;max-width:60ch">{e(f["note"])}</p>' if f.get('note') else ''
+        if pid == 'pineomatic':
+            cuts = [('10-1.webp', 'Kolečka'), ('10-2.webp', 'Dílky'), ('10-3.webp', 'Kousky')]
+            note += '<div class="cut-list">' + ''.join(f'<figure><img src="{p}assets/{c}" alt="Ananas nakrájený na {t.lower()}" width="372" height="500" loading="lazy"><figcaption>{t}</figcaption></figure>' for c, t in cuts) + '</div>'
         secs.append(f"""<section class="section section--surface" id="suroviny"><div class="container"><div class="split">
- <div class="product-media reveal" style="background:#fff;aspect-ratio:5/4"><img src="{p}assets/{e(d["img"])}" alt="" loading="lazy"></div>
+ <div class="product-media reveal" style="background:#fff;aspect-ratio:5/4">{pimg(p, d["img"])}</div>
  <div class="reveal"><h2>Co {e(name)} zpracuje</h2><p class="lead" style="margin-top:16px">{e(f["text"])}</p>
   <div class="fruit-list">{chips}</div>{f'<div class="kit-list">{kits}</div>' if kits else ''}{note}</div>
 </div></div></section>""")
@@ -385,9 +405,10 @@ def build_detail(pid):
         tabs.append(('varianty', 'Varianty'))
         vc = ''
         for v in d['variants']:
-            media = f'<img src="{p}assets/{e(v["img"])}" alt="{e(v["name"])}" loading="lazy">' if v['img'] else icon('image', 'icon icon-lg')
+            vimg = v['img'] or d['img']
+            media = pimg(p, vimg, v['name'])
             vm = f'mailto:gastro@karmeb.com?subject=Popt%C3%A1vka%20{e(v["name"]).replace(" ", "%20")}'
-            vc += f'<div class="card-variant reveal"><div class="card-media{"" if v["img"] else " is-empty"}">{media}</div><div class="card-body"><h3>{e(v["name"])}</h3><p>{e(v["text"])}</p><div class="card-foot"><a class="btn-text" href="{vm}">Poptat variantu {icon("arrow")}</a></div></div></div>'
+            vc += f'<div class="card-variant reveal"><div class="card-media">{media}</div><div class="card-body"><h3>{e(v["name"])}</h3><p>{e(v["text"])}</p><div class="card-foot"><a class="btn-text" href="{vm}">Poptat variantu {icon("arrow")}</a></div></div></div>'
         secs.append(f"""<section class="section" id="varianty"><div class="container">
  {section_head("Varianty a provedení", "Jedna řada, vaše konfigurace. Fotografie jsou ilustrační, výbava a parametry se mohou lišit podle varianty.")}
  <div class="grid grid-3">{vc}</div></div></section>""")
@@ -399,9 +420,9 @@ def build_detail(pid):
         notes = ''.join(f'<p class="small muted" style="margin-top:14px">{e(n)}</p>' for n in dm['notes'])
         if dm.get('drawing') and len(dm['drawing']) == 2:
             h, w = dm['drawing']
-            fig = f'<figure class="dim-figure reveal" aria-label="Rozměry {e(name)}"><div class="dim-h"><span>Výška<b>{e(h)}</b></span></div><div class="dim-img"><img src="{p}assets/{e(d["img"])}" alt="" loading="lazy"></div><div class="dim-w"><span>Šířka <b>{e(w)}</b></span></div></figure>'
+            fig = f'<figure class="dim-figure reveal" aria-label="Rozměry {e(name)}"><div class="dim-h"><span>Výška<b>{e(h)}</b></span></div><div class="dim-img">{pimg(p, d["img"])}</div><div class="dim-w"><span>Šířka <b>{e(w)}</b></span></div></figure>'
         else:
-            fig = f'<div class="product-media reveal" style="aspect-ratio:5/4"><img src="{p}assets/{e(d["img"])}" alt="" loading="lazy"></div>'
+            fig = f'<div class="product-media reveal" style="aspect-ratio:5/4">{pimg(p, d["img"])}</div>'
         secs.append(f"""<section class="section section--surface" id="rozmery"><div class="container"><div class="split">
  <div class="reveal"><h2>Rozměry</h2><p class="lead" style="margin:12px 0 24px">Kolik místa {e(name)} potřebuje.</p>{groups}{notes}</div>
  <div style="background:#fff;border-radius:var(--r-xl);padding:clamp(20px,3vw,40px)">{fig}</div></div></div></section>""")
@@ -455,7 +476,7 @@ def build_detail(pid):
     body = f"""<section class="section" style="padding:clamp(28px,4vw,56px) 0 clamp(40px,5vw,64px)"><div class="container">
  <nav class="breadcrumbs" aria-label="Drobečková navigace"><a href="{p}index.html">Úvod</a><span>/</span><a href="{p}produkty/index.html">Produkty</a><span>/</span><span>{e(name)}</span></nav>
  <div class="product-hero">
-  <div class="product-media"><img src="{p}assets/{e(d["img"])}" alt="{e(name)}" fetchpriority="high"></div>
+  <div class="product-media">{pimg(p, d["img"], name, lazy=False, extra=" fetchpriority=\"high\"")}</div>
   <div>
    <span class="caption" style="font-weight:700">{e(cat_label(d))}</span>
    <h1 class="split-text" style="margin-top:8px">{e(name)}</h1>
@@ -471,7 +492,7 @@ def build_detail(pid):
 {cta_band(p, f"Chcete {name} do svého provozu?", "Pošlete nám, kolik šťávy denně připravujete a kolik máte místa. Ozveme se s doporučenou konfigurací a cenou.")}
 """
     desc = f'{name}: {d["card"]["text"]} Parametry, varianty, rozměry a dokumentace. Prodej a servis Zumex v Praze.'
-    page(f'produkty/{pid}/index.html', p, f'{name} | {cat_label(d)} Zumex | KARMEB Praha', desc, body, active='produkty')
+    page(f'produkty/{pid}/index.html', p, f'{name} | {cat_label(d)} Zumex | KARMEB Praha', desc, body, active='produkty', page_class='has-tabs')
 
 def build_details():
     for pid in ORDER:

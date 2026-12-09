@@ -18,13 +18,21 @@
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('is-visible');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
   els.forEach(el=>io.observe(el));
  }else els.forEach(el=>el.classList.add('is-visible'));
- // Záložky na detailu produktu
+ // Záložky na detailu produktu: zvýraznění aktuální sekce, bez posouvání stránky
  const tabs=[...document.querySelectorAll('.tabs a')];
+ const tabsInner=document.querySelector('.tabs-inner');
  if(tabs.length&&'IntersectionObserver' in window){
   const map=new Map(tabs.map(a=>[a.getAttribute('href').slice(1),a]));
-  const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){tabs.forEach(t=>t.classList.remove('is-active'));const a=map.get(en.target.id);if(a){a.classList.add('is-active');a.scrollIntoView({block:'nearest',inline:'center'})}}}),{rootMargin:'-45% 0px -50% 0px'});
+  let current=null;
+  const activate=a=>{if(a===current)return;current=a;tabs.forEach(t=>t.classList.toggle('is-active',t===a));
+   if(tabsInner&&a){const l=a.offsetLeft-(tabsInner.clientWidth-a.offsetWidth)/2;tabsInner.scrollTo({left:Math.max(0,l),behavior:'auto'})}};
+  const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)activate(map.get(en.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
   map.forEach((a,id)=>{const s=document.getElementById(id);if(s)so.observe(s)});
  }
+ // Kotvy: přesné doskrolování pod lepicí lištu a záložky
+ const offset=()=>{const h=document.querySelector('.site-header'),t=document.querySelector('.tabs');return (h?h.offsetHeight:0)+(t?t.offsetHeight+8:0)+8};
+ document.querySelectorAll('a[href^="#"]').forEach(a=>{const id=a.getAttribute('href').slice(1);if(!id)return;a.addEventListener('click',e=>{const el=document.getElementById(id);if(!el)return;e.preventDefault();
+  const top=el.getBoundingClientRect().top+scrollY-offset();window.scrollTo({top,behavior:reduce?'auto':'smooth'});history.replaceState(null,'','#'+id)})});
  // Galerie se šipkami
  document.querySelectorAll('[data-gallery]').forEach(wrap=>{
   const track=wrap.querySelector('.gallery');
@@ -67,9 +75,10 @@
  document.querySelectorAll('.statement').forEach(el=>{
   const parts=[];el.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent.split(/(\s+)/).forEach(t=>parts.push(t.trim()?`<span class="sr-word">${t}</span>`:t));else{n.classList.add('sr-word');parts.push(n.outerHTML)}});
   el.innerHTML=parts.join('');const ws=[...el.querySelectorAll('.sr-word')];
-  if(reduce){ws.forEach(w=>w.classList.add('on'));return}
-  ws.forEach((w,i)=>w.style.transitionDelay=(i*45)+'ms');
-  const io2=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){ws.forEach(w=>w.classList.add('on'));io2.disconnect()}}),{threshold:.35});io2.observe(el);
+  ws.forEach((w,i)=>w.style.animationDelay=(i*45)+'ms');
+  if(reduce||!('IntersectionObserver' in window))return;
+  const r0=el.getBoundingClientRect();if(r0.top<innerHeight)return;
+  const io2=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){el.classList.add('is-in');io2.disconnect()}}),{threshold:.2});io2.observe(el);
  });
  // Logo Loop: zdvojení obsahu pásu pro plynulou smyčku
  document.querySelectorAll('.marquee-track').forEach(t=>{t.innerHTML+=t.innerHTML;[...t.children].slice(t.children.length/2).forEach(c=>c.setAttribute('aria-hidden','true'))});
