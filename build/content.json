@@ -1711,7 +1711,7 @@
    "id": "speed-pomegranates",
    "card": {
     "id": "speed-pomegranates",
-    "category": "citrusy",
+    "category": "granatova-jablka",
     "demand": "velmi-vysoka",
     "business": "obchody bary hotely",
     "search": "Speed Pomegranates Speed Pomegranates All-in-One Wide Black Speed Pomegranates je specializovaná řada pro šťávu z granátových jablek. Zásobník na 20 kg ovoce a výkon 30 plodů za minutu ji předurčují pro pravidelný prodej ve větším objemu.",
@@ -1984,7 +1984,7 @@
     "overline": "Samočisticí",
     "name": "Zitrux",
     "text": "Zitrux je kompletní samoobslužné řešení pro prodej čerstvé citrusové šťávy v supermarketu.",
-    "img": "7-0.webp",
+    "img": "zitrux-hlavni.webp",
     "specs": [
      [
       "Zásoba ovoce",
@@ -1998,7 +1998,7 @@
    },
    "title": "Zitrux | Zumex Česko",
    "desc": "Profesionální odšťavňovače Zumex pro kavárny, hotely, retail i průmyslovou výrobu. Objevte celý svět čerstvé šťávy.",
-   "img": "7-0.webp",
+   "img": "zitrux-hlavni.webp",
    "kategorie": "Samočisticí",
    "name": "Zitrux",
    "claim": "Čerstvá šťáva. Čistá autonomie.",
@@ -2026,16 +2026,7 @@
     "Velká kapacita pro vytížené prodejny.",
     "Čerstvá šťáva přímo v místě prodeje."
    ],
-   "gallery": [
-    [
-     "g7-0.webp",
-     "Zitrux — produktový detail"
-    ],
-    [
-     "g7-1.webp",
-     "Zitrux — produktový detail"
-    ]
-   ],
+   "gallery": [],
    "variants": [
     {
      "name": "Zitrux",
@@ -2237,7 +2228,7 @@
     "overline": "Samočisticí",
     "name": "Zitrux Compact",
     "text": "Zitrux Compact přináší samočisticí technologii do menšího prodejního prostoru.",
-    "img": "8-0.webp",
+    "img": "zitrux-compact-hlavni.webp",
     "specs": [
      [
       "Výkon",
@@ -2251,7 +2242,7 @@
    },
    "title": "Zitrux Compact | Zumex Česko",
    "desc": "Profesionální odšťavňovače Zumex pro kavárny, hotely, retail i průmyslovou výrobu. Objevte celý svět čerstvé šťávy.",
-   "img": "8-0.webp",
+   "img": "zitrux-compact-hlavni.webp",
    "kategorie": "Samočisticí",
    "name": "Zitrux Compact",
    "claim": "Více možností na menší ploše.",
@@ -2279,16 +2270,7 @@
     "Automatizované čištění.",
     "Odpadní kapacita 52 litrů."
    ],
-   "gallery": [
-    [
-     "g8-0.webp",
-     "Zitrux Compact — produktový detail"
-    ],
-    [
-     "g8-1.webp",
-     "Zitrux Compact — produktový detail"
-    ]
-   ],
+   "gallery": [],
    "variants": [
     {
      "name": "Zitrux Compact",
@@ -2515,10 +2497,6 @@
    "gallery": [
     [
      "g9-0.webp",
-     "Multifruit — produktový detail"
-    ],
-    [
-     "g9-1.webp",
      "Multifruit — produktový detail"
     ]
    ],
@@ -3077,7 +3055,7 @@
    "id": "z450-z450p",
    "card": {
     "id": "z450-z450p",
-    "category": "prumyslove",
+    "category": "prumyslove granatova-jablka",
     "demand": "vyroba",
     "business": "vyroba",
     "search": "Z450 / Z450P Pomegranate Z450 je průmyslový citrusový lis pro kontinuální zpracování větších objemů ovoce. Řada pokrývá výrobu od stovek litrů šťávy za hodinu; varianta Z450P je zaměřena na granátová jablka.",
@@ -3127,10 +3105,6 @@
     "Začlenění do kompletní výrobní linky."
    ],
    "gallery": [
-    [
-     "g12-0.webp",
-     "Z450 / Z450P — produktový detail"
-    ],
     [
      "g12-1.webp",
      "Z450 / Z450P — produktový detail"
@@ -4607,6 +4581,10 @@
    [
     "citrusy",
     "Lisy na citrusy"
+   ],
+   [
+    "granatova-jablka",
+    "Lisy na granátová jablka"
    ],
    [
     "odstavnovace",

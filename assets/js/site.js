@@ -56,7 +56,7 @@
   form.addEventListener('reset',()=>setTimeout(update,0));
   document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{form.reset();search.value='';update();search.focus()}));
   const ft=document.querySelector('.filter-toggle');if(ft)ft.addEventListener('click',()=>{const o=form.classList.toggle('is-open');ft.setAttribute('aria-expanded',String(o))});
-  const hashes={citrusy:['citrusy'],samocistici:['samocistici'],multifruit:['odstavnovace','ananas'],'cold-press':['cold-press'],prumyslove:['prumyslove']};
+  const hashes={citrusy:['citrusy'],'granatova-jablka':['granatova-jablka'],samocistici:['samocistici'],multifruit:['odstavnovace','ananas'],'cold-press':['cold-press'],prumyslove:['prumyslove']};
   const applyHash=()=>{const h=location.hash.slice(1);if(h==='hledat'){search.focus();return}const ch=hashes[h];if(ch){form.querySelectorAll('[name=category]').forEach(i=>i.checked=ch.includes(i.value));update()}};
   window.addEventListener('hashchange',applyHash);applyHash();update();
  }

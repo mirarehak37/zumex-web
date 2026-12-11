@@ -110,7 +110,7 @@ def nav(p, active=''):
 '''
 
 def footer(p):
-    cats = [('Lisy na citrusy', 'produkty/index.html#citrusy'), ('Samočisticí lisy', 'produkty/index.html#samocistici'),
+    cats = [('Lisy na citrusy', 'produkty/index.html#citrusy'), ('Lisy na granátová jablka', 'produkty/index.html#granatova-jablka'), ('Samočisticí lisy', 'produkty/index.html#samocistici'),
             ('Ovoce a zelenina', 'produkty/index.html#multifruit'), ('Cold Press', 'produkty/index.html#cold-press'),
             ('Průmyslové technologie', 'produkty/index.html#prumyslove')]
     cl = ''.join(f'<li><a href="{p}{h}">{e(t)}</a></li>' for t, h in cats)
@@ -169,10 +169,10 @@ def product_card(prod, p, tag=None):
  </div>
 </a>'''
 
-CAT_LABEL = {'citrusy': 'Lisy na citrusy', 'samocistici': 'Samočisticí lisy', 'odstavnovace': 'Ovoce a zelenina',
+CAT_LABEL = {'citrusy': 'Lisy na citrusy', 'granatova-jablka': 'Lisy na granátová jablka', 'samocistici': 'Samočisticí lisy', 'odstavnovace': 'Ovoce a zelenina',
              'ananas': 'Kráječ a loupač ananasu', 'cold-press': 'Cold Press', 'prumyslove': 'Průmyslové technologie'}
 def cat_label(prod):
-    return CAT_LABEL.get(prod['card']['category'], prod['kategorie'])
+    return CAT_LABEL.get(prod['card']['category'].split()[0], prod['kategorie'])
 
 def section_head(title, lead=None, left=False, tag='h2'):
     l = f'<p class="lead">{e(lead)}</p>' if lead else ''
@@ -191,7 +191,7 @@ def cta_band(p, title, text, dark=False):
 '''
 
 SERVICE_ITEMS = [
- ('Mezinárodní záruka 2 roky', 'Rozsah záruky a její uplatnění se řídí podmínkami výrobce pro konkrétní zařízení. Připravte si doklad o nákupu a výrobní číslo, s dalším postupem vám pomůže náš servis.', 'Záruční podmínky výrobce', 'https://www.zumex.com/en/warranty-conditions/'),
+ ('Mezinárodní záruka 2 roky', 'Rozsah záruky a její uplatnění se řídí podmínkami výrobce pro konkrétní zařízení. Připravte si doklad o nákupu a výrobní číslo, s dalším postupem vám pomůže náš servis.', None, None),
  ('Originální náhradní díly', 'Pomůžeme určit správný originální díl pro váš model. Pošlete nám označení stroje, výrobní číslo a ideálně fotografii potřebného dílu.', 'Poptat náhradní díl', 'mailto:servis@karmeb.com?subject=N%C3%A1hradn%C3%AD%20d%C3%ADly%20Zumex'),
  ('Registrace produktu', 'Zaregistrujte svůj přístroj na oficiálních stránkách Zumex a mějte údaje o něm po ruce pro servisní komunikaci. Budete potřebovat výrobní číslo a doklad o nákupu.', 'Registrace produktu na zumex.com', 'https://www.zumex.com/en/product-registration/'),
  ('Technická podpora ZumexService', 'Potřebujete poradit s obsluhou, čištěním nebo závadou? Napište model a stručný popis potíží. Domluvíme s vámi další postup.', 'servis@karmeb.com', 'mailto:servis@karmeb.com'),
@@ -199,8 +199,9 @@ SERVICE_ITEMS = [
 def accordion(items, open_first=True):
     out = ''
     for i, (q, a, lt, lh) in enumerate(items):
-        ext = ' target="_blank" rel="noopener"' if lh.startswith('http') else ''
-        out += f'<details{" open" if (i == 0 and open_first) else ""}><summary>{e(q)}{icon("plus")}</summary><div class="accordion-body"><p>{e(a)}</p><a class="link" href="{e(lh)}"{ext}>{e(lt)}</a></div></details>'
+        ext = ' target="_blank" rel="noopener"' if lh and lh.startswith('http') else ''
+        link = f'<a class="link" href="{e(lh)}"{ext}>{e(lt)}</a>' if lh else ''
+        out += f'<details{" open" if (i == 0 and open_first) else ""}><summary>{e(q)}{icon("plus")}</summary><div class="accordion-body"><p>{e(a)}</p>{link}</div></details>'
     return f'<div class="accordion">{out}</div>'
 
 def service_section(p, dark=True):
@@ -407,8 +408,9 @@ def build_detail(pid):
         for v in d['variants']:
             vimg = v['img'] or d['img']
             media = pimg(p, vimg, v['name'])
-            vm = f'mailto:gastro@karmeb.com?subject=Popt%C3%A1vka%20{e(v["name"]).replace(" ", "%20")}'
-            vc += f'<div class="card-variant reveal"><div class="card-media">{media}</div><div class="card-body"><h3>{e(v["name"])}</h3><p>{e(v["text"])}</p><div class="card-foot"><a class="btn-text" href="{vm}">Poptat variantu {icon("arrow")}</a></div></div></div>'
+            vs = vslug(pid, v)
+            href = f'{p}produkty/{pid}/{vs}/index.html' if vs else '#prehled'
+            vc += f'<a class="card-variant card-product reveal" href="{href}"><div class="card-media">{media}</div><div class="card-body"><h3>{e(v["name"])}</h3><p>{e(v["text"])}</p><div class="card-foot"><span class="small"><b>{"Detail varianty" if vs else "Detail produktu"}</b></span><span class="card-arrow">{icon("arrow")}</span></div></div></a>'
         secs.append(f"""<section class="section" id="varianty"><div class="container">
  {section_head("Varianty a provedení", "Jedna řada, vaše konfigurace. Fotografie jsou ilustrační, výbava a parametry se mohou lišit podle varianty.")}
  <div class="grid grid-3">{vc}</div></div></section>""")
@@ -494,9 +496,72 @@ def build_detail(pid):
     desc = f'{name}: {d["card"]["text"]} Parametry, varianty, rozměry a dokumentace. Prodej a servis Zumex v Praze.'
     page(f'produkty/{pid}/index.html', p, f'{name} | {cat_label(d)} Zumex | KARMEB Praha', desc, body, active='produkty', page_class='has-tabs')
 
+
+import unicodedata
+def slugify(t):
+    t = unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', '-', t).strip('-')
+def vslug(pid, v):
+    """Slug stránky varianty, None když je varianta totožná s produktem."""
+    if v['name'].strip().lower() == P[pid]['name'].strip().lower():
+        return None
+    return slugify(v['name'])
+
+def build_variant(pid, v):
+    vs = vslug(pid, v)
+    if not vs:
+        return
+    p = '../../../'
+    d = P[pid]
+    name = v['name']
+    img = v['img'] or d['img']
+    mail = f'mailto:gastro@karmeb.com?subject=Popt%C3%A1vka%20Zumex%20{e(name).replace(" ", "%20")}'
+    stats = ''.join(f'<div class="stat"><strong>{e(val)}</strong><span>{e(k)}</span></div>' for val, k in d['metrics'][:3])
+    rows = ''.join(f'<div><dt>{e(k)}</dt><dd>{e(val)}</dd></div>' for k, val in d['params'])
+    secs = []
+    secs.append(f"""<section class="section section--surface" id="parametry"><div class="container">
+ {section_head(f"Parametry řady {d['name']}", "Parametry platí pro celou řadu. Hodnoty pro konkrétní provedení vám potvrdíme při poptávce.", left=True)}
+ <dl class="spec-table reveal" style="background:#fff;border-radius:var(--r-lg);padding:8px 24px">{rows}</dl></div></section>""")
+    dm = d.get('dims')
+    if dm:
+        groups = ''.join(f'<div class="dim-group">' + (f'<h3>{e(g["name"])}</h3>' if g['name'] else '') + '<ul class="dim-rows">' + ''.join(f'<li><span>{e(k)}</span><strong>{e(val)}</strong></li>' for k, val in g['rows']) + '</ul></div>' for g in dm['groups'])
+        secs.append(f"""<section class="section" id="rozmery"><div class="container"><div class="split" style="align-items:start">
+ <div><h2>Rozměry</h2><p class="lead" style="margin-top:12px">Rozměry jednotlivých provedení řady {e(d['name'])}.</p></div><div>{groups}</div></div></div></section>""")
+    others = [x for x in d['variants'] if x is not v]
+    if others:
+        oc = ''
+        for x in others:
+            xs = vslug(pid, x)
+            href = f'{p}produkty/{pid}/{xs}/index.html' if xs else f'{p}produkty/{pid}/index.html'
+            oc += f'<a class="card-variant card-product reveal" href="{href}"><div class="card-media">{pimg(p, x["img"] or d["img"], x["name"])}</div><div class="card-body"><h3>{e(x["name"])}</h3><p>{e(x["text"])}</p><div class="card-foot"><span class="small"><b>Detail varianty</b></span><span class="card-arrow">{icon("arrow")}</span></div></div></a>'
+        secs.append(f"""<section class="section" id="varianty"><div class="container">
+ {section_head(f"Další provedení řady {d['name']}", None)}
+ <div class="grid grid-3">{oc}</div></div></section>""")
+    body = f"""<section class="section" style="padding:clamp(28px,4vw,56px) 0 clamp(40px,5vw,64px)"><div class="container">
+ <nav class="breadcrumbs" aria-label="Drobečková navigace"><a href="{p}index.html">Úvod</a><span>/</span><a href="{p}produkty/index.html">Produkty</a><span>/</span><a href="{p}produkty/{pid}/index.html">{e(d['name'])}</a><span>/</span><span>{e(name)}</span></nav>
+ <div class="product-hero">
+  <div class="product-media">{pimg(p, img, name, lazy=False)}</div>
+  <div>
+   <span class="caption" style="font-weight:700">Provedení řady {e(d['name'])}</span>
+   <h1 class="split-text" style="margin-top:8px">{e(name)}</h1>
+   <p class="lead">{e(v['text'])}</p>
+   <div class="stats">{stats}</div>
+   <div class="btn-row"><a class="btn btn-accent btn-lg magnet" href="{mail}">Poptat toto provedení {icon("arrow")}</a><a class="btn btn-secondary btn-lg" href="{p}produkty/{pid}/index.html">Celá řada {e(d['name'])}</a></div>
+   <p class="caption" style="margin-top:14px">Cenu, dostupnost a výbavu vám potvrdíme podle konfigurace.</p>
+  </div>
+ </div>
+</div></section>
+{''.join(secs)}
+{cta_band(p, f"Chcete {name} do svého provozu?", "Pošlete nám, kolik šťávy denně připravujete a kolik máte místa. Ozveme se s doporučenou konfigurací a cenou.")}
+"""
+    page(f'produkty/{pid}/{vs}/index.html', p, f'{name} | {cat_label(d)} Zumex | KARMEB Praha',
+         f'{name}: {v["text"]} Provedení řady {d["name"]}. Prodej a servis Zumex v Praze.', body, active='produkty')
+
 def build_details():
     for pid in ORDER:
         build_detail(pid)
+        for v in P[pid]['variants']:
+            build_variant(pid, v)
 
 # ---------- kontakt a 404 ----------
 def build_contact():
